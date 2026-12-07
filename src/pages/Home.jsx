@@ -4,9 +4,9 @@ import heroImage from "../assets/hero.png";
 import About from "./About";
 import Music from "./Music";
 import Videos from "./Videos";
-import Tours from "./Tours";
+
 import Gallery from "./Gallery";
-import Store from "./Store";
+
 import Contact from "./Contact";
 import "./Home.css";
 
@@ -102,15 +102,12 @@ const Home = () => {
         <section id="videos" className="home-embedded-section">
           <Videos />
         </section>
-        <section id="tours" className="home-embedded-section">
-          <Tours />
-        </section>
+
+
         <section id="gallery" className="home-embedded-section">
           <Gallery />
         </section>
-        <section id="store" className="home-embedded-section">
-          <Store />
-        </section>
+
         <section id="contact" className="home-embedded-section">
           <Contact />
         </section>

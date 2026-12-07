@@ -5,7 +5,7 @@
   width: 100%;
   z-index: 1000;
   padding: 24px 0;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, padding 0.3s ease;
   background: transparent;
 }
 
@@ -48,7 +48,6 @@
 }
 
 .nav-link:hover, .nav-link.active {
-  gap: 20px;
   color: white;
 }
 
@@ -72,6 +71,7 @@
   background: none;
   border: none;
   color: white;
+  cursor: pointer;
 }
 
 .mobile-menu {
@@ -87,7 +87,7 @@
   justify-content: center;
   align-items: center;
   gap: 24px;
-  z-index: -1;
+  z-index: 999;
 }
 
 .mobile-nav-link {
