@@ -21,10 +21,10 @@ export default function Admin() {
     try {
       r = await fetch('/api/login', { method: 'POST', headers: { 'x-admin-password': password } });
     } catch {
-      return { ok: false, msg: 'Cannot reach the server. Run npm start and open http://localhost:3000/admin.' };
+      return { ok: false, msg: 'Cannot reach the server. Please try again.' };
     }
     if (r.status === 404 || (!(r.headers.get('content-type') || '').includes('json') && !r.ok)) {
-      return { ok: false, msg: 'The upload server is not running. Run npm run build, then npm start and open http://localhost:3000/admin.' };
+      return { ok: false, msg: 'The upload server is not set up. Check the Vercel settings.' };
     }
     if (r.ok) {
       return { ok: true, msg: '' };
@@ -70,14 +70,30 @@ export default function Admin() {
     setMsg('');
   };
 
-  const send = () => {
+  const send = async () => {
     if (!file) return setMsg('Please choose a file first.');
+    setMsg('');
+    setProgress(0);
+    const base = (title || file.name.replace(/\.[^.]+$/, '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file';
+    const publicId = base + '-' + Math.random().toString(36).slice(2, 8);
+    let sig;
+    try {
+      const r = await fetch('/api/sign', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' }, body: JSON.stringify({ publicId }) });
+      sig = await r.json();
+      if (!r.ok) { setProgress(null); return setMsg(sig.error || 'Upload failed.'); }
+    } catch {
+      setProgress(null);
+      return setMsg('Cannot reach the server. Please try again.');
+    }
     const fd = new FormData();
-    fd.append('title', title);
     fd.append('file', file);
+    fd.append('api_key', sig.apiKey);
+    fd.append('timestamp', sig.timestamp);
+    fd.append('signature', sig.signature);
+    fd.append('folder', sig.folder);
+    fd.append('public_id', sig.publicId);
     const x = new XMLHttpRequest();
-    x.open('POST', '/api/upload');
-    x.setRequestHeader('x-admin-password', pw);
+    x.open('POST', 'https://api.cloudinary.com/v1_1/' + sig.cloudName + '/video/upload');
     x.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
     x.onload = () => {
       setProgress(null);
@@ -86,9 +102,9 @@ export default function Admin() {
         setFile(null);
         setTitle('');
         if (fileInputRef.current) fileInputRef.current.value = '';
-        load();
+        setTimeout(load, 1000);
       } else {
-        try { setMsg(JSON.parse(x.responseText).error); } catch { setMsg('Upload failed.'); }
+        try { setMsg(JSON.parse(x.responseText).error.message); } catch { setMsg('Upload failed.'); }
       }
     };
     x.onerror = () => { setProgress(null); setMsg('Network error. Please try again.'); };
@@ -97,7 +113,7 @@ export default function Admin() {
 
   const del = async (id) => {
     if (!confirm('Delete this item?')) return;
-    await fetch('/api/media/' + id, { method: 'DELETE', headers: { 'x-admin-password': pw } });
+    await fetch('/api/delete', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' }, body: JSON.stringify({ publicId: id }) });
     load();
   };
 
