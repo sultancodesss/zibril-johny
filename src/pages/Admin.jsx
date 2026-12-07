@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-
-const box = { maxWidth: 560, margin: '0 auto', padding: '0 16px' };
-const inp = { width: '100%', padding: 12, margin: '8px 0', borderRadius: 8, border: '1px solid #555', background: '#111', color: '#fff', boxSizing: 'border-box' };
-const btn = { padding: '12px 20px', borderRadius: 8, border: 0, background: '#b026ff', color: '#fff', fontWeight: 700, cursor: 'pointer' };
+import { Film, Music2, Trash2, Upload, LogOut, ArrowUpRight } from 'lucide-react';
+import SectionHeader from '../components/SectionHeader';
+import './Admin.css';
 
 export default function Admin() {
   const [pw, setPw] = useState(() => sessionStorage.getItem('adminpw') || '');
@@ -118,37 +117,129 @@ export default function Admin() {
   };
 
   return (
-    <div className="pt-section" style={{ minHeight: '80vh' }}>
-      <div style={box}>
-        <h1 className="section-title">Admin <span className="text-gradient">Upload</span></h1>
-        {!ok ? (
-          <form onSubmit={login}>
-            <input style={inp} type="password" placeholder="Admin password" value={pw} onChange={(e) => setPw(e.target.value)} />
-            <button style={btn} type="submit">Login</button>
-          </form>
-        ) : (
-          <>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-              <button type="button" onClick={logout} style={{ ...btn, background: '#333', padding: '8px 14px' }}>Logout</button>
-            </div>
-            <input style={inp} placeholder="Title (song or video name)" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <input ref={fileInputRef} style={inp} type="file" accept="audio/*,video/*" onChange={(e) => setFile(e.target.files[0])} />
-            <button style={btn} onClick={send} disabled={progress !== null}>
-              {progress !== null ? `Uploading ${progress}%` : 'Upload'}
-            </button>
-            <h3 style={{ marginTop: 32 }}>Uploaded files</h3>
-            {items.length === 0 && <p style={{ color: '#888', marginTop: 8 }}>No uploaded files yet.</p>}
-            {items.map((i) => (
-              <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid #333' }}>
-                <a href={i.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {i.type === 'video' ? '🎬' : '🎵'} {i.title}
-                </a>
-                <button onClick={() => del(i.id)} style={{ ...btn, background: '#c00', padding: '6px 12px', flexShrink: 0 }}>Delete</button>
+    <div className="admin-page page-shell">
+      <div className="container">
+        <SectionHeader
+          index="06"
+          eyebrow="Media Studio"
+          title="Studio"
+          accentWord="upload"
+          lead="Manage direct audio and video releases published to the Music and Videos archives."
+          as="h1"
+          rightSlot={
+            ok ? (
+              <button type="button" onClick={logout} className="btn-outline">
+                <LogOut size={15} aria-hidden="true" />
+                Sign Out
+              </button>
+            ) : null
+          }
+        />
+
+        <div className="admin-shell editorial-panel">
+          {!ok ? (
+            <form onSubmit={login} className="admin-form">
+              <div className="field">
+                <label htmlFor="admin-password">Admin Password</label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  placeholder="Enter studio password"
+                  value={pw}
+                  onChange={(e) => setPw(e.target.value)}
+                  required
+                />
               </div>
-            ))}
-          </>
-        )}
-        {msg && <p style={{ marginTop: 16 }}>{msg}</p>}
+              <button type="submit" className="btn-primary">
+                Unlock Studio
+              </button>
+            </form>
+          ) : (
+            <div className="admin-workspace">
+              <div className="admin-form">
+                <div className="field">
+                  <label htmlFor="media-title">Track or Video Title</label>
+                  <input
+                    id="media-title"
+                    placeholder="e.g. Live Acoustic Session"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="media-file">Audio or Video File</label>
+                  <input
+                    id="media-file"
+                    ref={fileInputRef}
+                    type="file"
+                    accept="audio/*,video/*"
+                    onChange={(e) => setFile(e.target.files[0])}
+                  />
+                </div>
+
+                <div className="admin-upload-row">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={send}
+                    disabled={progress !== null}
+                  >
+                    <Upload size={16} aria-hidden="true" />
+                    {progress !== null ? `Uploading ${progress}%` : 'Publish File'}
+                  </button>
+                </div>
+
+                {progress !== null && (
+                  <div className="admin-progress" aria-label={`Upload progress ${progress}%`}>
+                    <div className="admin-progress__bar" style={{ width: `${progress}%` }} />
+                  </div>
+                )}
+              </div>
+
+              <div className="admin-list-section">
+                <h2 className="admin-list-heading">Uploaded Files ({items.length})</h2>
+                {items.length === 0 ? (
+                  <p className="admin-empty">No uploaded files yet.</p>
+                ) : (
+                  <div className="admin-list">
+                    {items.map((item) => (
+                      <div key={item.id} className="admin-item">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="admin-item__link"
+                        >
+                          <span className="admin-item__icon" aria-hidden="true">
+                            {item.type === 'video' ? <Film size={16} /> : <Music2 size={16} />}
+                          </span>
+                          <span className="admin-item__title">{item.title}</span>
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => del(item.id)}
+                          className="admin-delete-btn"
+                          aria-label={`Delete ${item.title}`}
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {msg && (
+            <p className="admin-status" role="status">
+              {msg}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
